@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
-import { SafeAreaView, View, Text, Button, StyleSheet, ActivityIndicator, ScrollView, Dimensions } from "react-native";
-import { supabase } from "../supabase";
 import { useNavigation } from "@react-navigation/native";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Button, Dimensions, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
 import Header from "../components/Header";
+import { supabase } from "../supabase";
 
 const screenWidth = Dimensions.get("window").width;
 

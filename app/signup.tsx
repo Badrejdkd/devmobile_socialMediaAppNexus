@@ -1,15 +1,16 @@
+import { MaterialIcons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Platform,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  View
+  View,
 } from "react-native";
-import { MaterialIcons } from "@expo/vector-icons";  // ✅ IMPORT AJOUTÉ
 import { supabase } from "../supabase";
 
 export default function Signup() {
@@ -27,6 +28,7 @@ export default function Signup() {
     if (!username || !email || !password || !confirmPassword) {
       return setError("Veuillez remplir tous les champs.");
     }
+
     if (password !== confirmPassword) {
       return setError("Les mots de passe ne correspondent pas.");
     }
@@ -36,7 +38,7 @@ export default function Signup() {
     const { error: signErr } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { username } }
+      options: { data: { username } },
     });
 
     setLoading(false);
@@ -52,76 +54,96 @@ export default function Signup() {
 
   return (
     <View style={styles.container}>
-      
-      {/* ===== HEADER ===== */}
+
+      {/* HEADER */}
       <View style={styles.header}>
-        <TouchableOpacity 
-          style={styles.backButton}
-          onPress={() => navigation.goBack()}
-        >
-          <MaterialIcons name="arrow-back" size={28} color="#1877F2" />
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <MaterialIcons name="arrow-back" size={30} color="#1877F2" />
         </TouchableOpacity>
 
         <Text style={styles.logo}>NEXUS</Text>
+        <View style={{ width: 30 }} /> 
       </View>
 
-      {/* ===== TITLE ===== */}
+      {/* TITLE */}
       <Text style={styles.title}>Créer un compte</Text>
+      <Text style={styles.subtitle}>
+        Rejoignez la communauté et connectez-vous avec vos amis !
+      </Text>
 
-      {/* ===== ERROR MESSAGE ===== */}
+      {/* ERROR */}
       {error ? <Text style={styles.error}>{error}</Text> : null}
 
-      {/* ===== INPUTS ===== */}
-      <TextInput
-        style={styles.input}
-        placeholder="Nom d'utilisateur"
-        value={username}
-        onChangeText={setUsername}
-      />
+      {/* FORM */}
+      <View style={styles.form}>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Adresse email"
-        value={email}
-        onChangeText={setEmail}
-        autoCapitalize="none"
-        keyboardType="email-address"
-      />
+        <View style={styles.inputWrapper}>
+          <MaterialIcons name="person" size={22} color="#777" />
+          <TextInput
+            style={styles.input}
+            placeholder="Nom d'utilisateur"
+            value={username}
+            onChangeText={setUsername}
+          />
+        </View>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Mot de passe"
-        secureTextEntry
-        value={password}
-        onChangeText={setPassword}
-      />
+        <View style={styles.inputWrapper}>
+          <MaterialIcons name="email" size={22} color="#777" />
+          <TextInput
+            style={styles.input}
+            placeholder="Adresse email"
+            value={email}
+            onChangeText={setEmail}
+            autoCapitalize="none"
+            keyboardType="email-address"
+          />
+        </View>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Confirmer le mot de passe"
-        secureTextEntry
-        value={confirmPassword}
-        onChangeText={setConfirmPassword}
-      />
+        <View style={styles.inputWrapper}>
+          <MaterialIcons name="lock" size={22} color="#777" />
+          <TextInput
+            style={styles.input}
+            placeholder="Mot de passe"
+            secureTextEntry
+            value={password}
+            onChangeText={setPassword}
+          />
+        </View>
 
-      {/* ===== BUTTON ===== */}
-      <TouchableOpacity
-        style={styles.button}
-        onPress={handleSignUp}
-        disabled={loading}
-      >
-        {loading ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.buttonText}>Créer mon compte</Text>
-        )}
-      </TouchableOpacity>
+        <View style={styles.inputWrapper}>
+          <MaterialIcons name="lock-outline" size={22} color="#777" />
+          <TextInput
+            style={styles.input}
+            placeholder="Confirmer le mot de passe"
+            secureTextEntry
+            value={confirmPassword}
+            onChangeText={setConfirmPassword}
+          />
+        </View>
 
-      {/* ===== NAV LOGIN ===== */}
-      <TouchableOpacity onPress={() => navigation.navigate("login")}>
-        <Text style={styles.login}>Déjà un compte ? Se connecter</Text>
-      </TouchableOpacity>
+        {/* BUTTON */}
+        <TouchableOpacity
+          style={styles.button}
+          onPress={handleSignUp}
+          disabled={loading}
+        >
+          {loading ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={styles.buttonText}>Créer mon compte</Text>
+          )}
+        </TouchableOpacity>
 
+        {/* LOGIN */}
+        <TouchableOpacity onPress={() => navigation.navigate("login")}>
+          <Text style={styles.login}>
+            Déjà un compte ?{" "}
+            <Text style={{ color: "#1877F2", fontWeight: "700" }}>
+              Se connecter
+            </Text>
+          </Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
@@ -131,70 +153,89 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 25,
     backgroundColor: "#FFFFFF",
-    justifyContent: "center",
   },
 
   header: {
-    position: "absolute",
-    top: 50,
-    left: 20,
-    right: 20,
+    marginTop: Platform.OS === "ios" ? 60 : 40,
     flexDirection: "row",
+    justifyContent: "space-between",
     alignItems: "center",
   },
 
-  backButton: {
-    marginRight: 10,
-  },
-
   logo: {
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: "700",
     color: "#1877F2",
+    letterSpacing: 1,
   },
 
   title: {
-    fontSize: 28,
+    marginTop: 40,
+    fontSize: 32,
     fontWeight: "700",
-    marginBottom: 30,
-    textAlign: "center",
     color: "#222",
+    textAlign: "center",
+  },
+
+  subtitle: {
+    textAlign: "center",
+    marginTop: 8,
+    fontSize: 15,
+    color: "#555",
+    marginBottom: 20,
   },
 
   error: {
     color: "red",
-    marginBottom: 15,
     textAlign: "center",
-    fontSize: 14,
+    marginBottom: 10,
+    fontWeight: "500",
+  },
+
+  form: {
+    marginTop: 10,
+  },
+
+  inputWrapper: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#F1F3F4",
+    padding: 14,
+    borderRadius: 12,
+    marginBottom: 14,
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
   },
 
   input: {
-    backgroundColor: "#F1F3F4",
-    padding: 15,
-    borderRadius: 10,
+    flex: 1,
+    marginLeft: 10,
     fontSize: 16,
-    marginBottom: 12,
+    color: "#333",
   },
 
   button: {
     backgroundColor: "#1877F2",
-    padding: 15,
-    borderRadius: 10,
+    padding: 16,
+    borderRadius: 12,
     alignItems: "center",
     marginTop: 10,
+    shadowColor: "#1877F2",
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    elevation: 5,
   },
 
   buttonText: {
     color: "#fff",
     fontSize: 18,
-    fontWeight: "600",
+    fontWeight: "700",
   },
 
   login: {
     marginTop: 20,
     textAlign: "center",
-    color: "#1877F2",
     fontSize: 16,
-    fontWeight: "500",
+    color: "#555",
   },
 });
